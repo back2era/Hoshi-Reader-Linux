@@ -1,0 +1,10 @@
+[Desktop Entry]
+Categories=Office;Viewer;Education;
+Comment=Japanese EPUB reader for macOS, Windows, and Linux
+Exec=hoshi-reader %F
+StartupWMClass=hoshi-reader
+Icon=hoshi-reader
+Name=Hoshi Reader
+Terminal=false
+Type=Application
+MimeType=application/epub+zip;
