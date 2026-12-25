@@ -1207,7 +1207,7 @@
         event.preventDefault();
         onClose();
       } else {
-        await stats.stopTracking();
+        await Promise.allSettled([saveBookmark(), stats.stopTracking()]);
       }
     });
     return () => {

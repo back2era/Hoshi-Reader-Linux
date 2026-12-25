@@ -97,6 +97,81 @@ fn take_pending_open_files(state: tauri::State<'_, PendingOpenFiles>) -> Vec<Str
         .unwrap_or_default()
 }
 
+#[cfg(target_os = "linux")]
+#[derive(serde::Deserialize)]
+struct SavedWindowState {
+    width: u32,
+    height: u32,
+    #[serde(default)]
+    x: i32,
+    #[serde(default)]
+    y: i32,
+    #[serde(default)]
+    prev_x: i32,
+    #[serde(default)]
+    prev_y: i32,
+    #[serde(default)]
+    maximized: bool,
+    #[serde(default)]
+    fullscreen: bool,
+}
+
+#[cfg(target_os = "linux")]
+fn is_wayland_session() -> bool {
+    std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty())
+        || std::env::var("XDG_SESSION_TYPE")
+            .is_ok_and(|v| v.eq_ignore_ascii_case("wayland"))
+}
+
+#[cfg(target_os = "linux")]
+fn load_saved_main_window_state(app: &tauri::AppHandle) -> Option<SavedWindowState> {
+    use tauri::Manager;
+    let path = app.path().app_config_dir().ok()?.join(".window-state.json");
+    let data = std::fs::read_to_string(path).ok()?;
+    let states: std::collections::HashMap<String, SavedWindowState> =
+        serde_json::from_str(&data).ok()?;
+    states
+        .into_iter()
+        .find(|(label, _)| label == "main")
+        .map(|(_, s)| s)
+        .filter(|s| s.width > 0 && s.height > 0)
+}
+
+#[cfg(target_os = "linux")]
+fn apply_saved_window_config(app: &tauri::AppHandle, config: &mut tauri::utils::config::WindowConfig) {
+    let Some(saved) = load_saved_main_window_state(app) else {
+        return;
+    };
+    let scale = app
+        .primary_monitor()
+        .ok()
+        .flatten()
+        .map(|m| m.scale_factor())
+        .filter(|s| *s > 0.0)
+        .unwrap_or(1.0);
+    let min_w = config.min_width.unwrap_or(0.0);
+    let min_h = config.min_height.unwrap_or(0.0);
+    let mut width = (saved.width as f64 / scale).round().max(min_w);
+    let mut height = (saved.height as f64 / scale).round().max(min_h);
+    if let Ok(Some(monitor)) = app.primary_monitor() {
+        let msize = monitor.size().to_logical::<f64>(scale);
+        if msize.width > 0.0 && msize.height > 0.0 {
+            width = width.min(msize.width);
+            height = height.min(msize.height);
+        }
+    }
+    config.width = width;
+    config.height = height;
+    config.maximized = saved.maximized;
+    config.fullscreen = saved.fullscreen;
+    if !is_wayland_session() {
+        let px = if saved.maximized { saved.prev_x } else { saved.x };
+        let py = if saved.maximized { saved.prev_y } else { saved.y };
+        config.x = Some(px as f64 / scale);
+        config.y = Some(py as f64 / scale);
+    }
+}
+
 pub fn run() {
     #[cfg(target_os = "macos")]
     writing_tools::disable();
@@ -112,14 +187,18 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(
-            tauri_plugin_window_state::Builder::default()
-                .with_state_flags(
-                    tauri_plugin_window_state::StateFlags::all()
-                        & !tauri_plugin_window_state::StateFlags::VISIBLE,
-                )
-                .build(),
-        )
+        .plugin({
+            let mut flags = tauri_plugin_window_state::StateFlags::all()
+                & !tauri_plugin_window_state::StateFlags::VISIBLE;
+            #[cfg(target_os = "linux")]
+            if is_wayland_session() {
+                flags &= !tauri_plugin_window_state::StateFlags::POSITION;
+            }
+            let builder = tauri_plugin_window_state::Builder::default().with_state_flags(flags);
+            #[cfg(target_os = "linux")]
+            let builder = builder.skip_initial_state("main");
+            builder.build()
+        })
         .manage(OpenBook::default())
         .manage(LookupState::default())
         .manage(anki::AnkiState::default())
@@ -295,10 +374,11 @@ pub fn run() {
             app.manage(hachidori::Hachidori::new(app.handle().clone()));
             #[cfg(windows)]
             media_controls::set_app_id(&app.config().identifier).ok();
-            let builder = tauri::WebviewWindowBuilder::from_config(
-                app.handle(),
-                &app.config().app.windows[0],
-            )?;
+            let mut window_config = app.config().app.windows[0].clone();
+            #[cfg(target_os = "linux")]
+            apply_saved_window_config(app.handle(), &mut window_config);
+            let builder =
+                tauri::WebviewWindowBuilder::from_config(app.handle(), &window_config)?;
             #[cfg(windows)]
             let builder = builder.additional_browser_args(media_controls::BROWSER_ARGS);
             let _window = builder.build()?;
