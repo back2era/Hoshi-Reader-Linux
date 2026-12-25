@@ -4,6 +4,7 @@
   const params = new URLSearchParams(location.search);
   const vertical = params.get("mode") === "vertical";
   const chromium = navigator.userAgent.includes("Chrome/");
+  const linux = navigator.userAgent.includes("Linux");
   let fontSize = Number(params.get("fs"));
   let horizontalPadding = Number(params.get("hp"));
   let verticalPadding = Number(params.get("vp"));
@@ -127,7 +128,8 @@
         ${columns}
         column-fill: auto !important;
         -webkit-text-size-adjust: none !important;
-        font-family: ${fontName ? `"${fontName}", ` : ""}"Hiragino Mincho ProN", "Yu Mincho", serif !important;
+        font-family: ${fontName ? `"${fontName}", ` : ""}"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Sans CJK JP", serif !important;
+        ${vertical && linux ? 'font-feature-settings: "vert" 1, "vrt2" 1 !important;' : ""}
         ${fontWeight ? `font-weight: ${fontWeight} !important;` : ""}
         ${justify ? "" : "text-align: start !important; hanging-punctuation: allow-end !important; line-break: strict !important;"}
         ${advanced ? `line-height: ${lineHeight} !important; letter-spacing: ${charSpacing / 100}em !important;` : ""}
@@ -136,6 +138,7 @@
         ${overlap ? `padding-bottom: calc(${paddingY / 2}vh + ${overlap}px) !important;` : ""}
         ${fontSize ? `font-size: ${fontSize}px !important;` : ""}
       }
+      ${vertical && linux ? ".hltr { font-feature-settings: normal !important; }" : ""}
       ${avoidBreak ? "p { break-inside: avoid !important; -webkit-column-break-inside: avoid !important; }" : ""}
       ${
         advanced

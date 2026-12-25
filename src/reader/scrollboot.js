@@ -8,6 +8,7 @@
     const furiganaMode = params.get('fm');
     const wheelDisabled = params.get('dw') === '1';
     const chromium = navigator.userAgent.includes('Chrome/');
+    const linux = navigator.userAgent.includes('Linux');
     const proxied = vertical && !wheelDisabled && navigator.userAgent.includes('Windows');
     const fontName = params.get('font');
     const fontFile = params.get('ffile');
@@ -59,7 +60,7 @@
         const writingMode = vertical ? 'vertical-rl' : 'horizontal-tb';
         const imgWidth = `calc(${100 - paddingX}vw - 1px)`;
         const imgHeight = `${100 - paddingY}vh`;
-        const fontFamily = `${fontName ? `"${fontName}", ` : ''}"Hiragino Mincho ProN", "Yu Mincho", serif`;
+        const fontFamily = `${fontName ? `"${fontName}", ` : ''}"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Sans CJK JP", serif`;
         const furiganaLine = 'rgba(150, 150, 150, 0.75)';
 
         const contentSizeCss = vertical
@@ -189,11 +190,13 @@
             body, hoshi-body {
                 -webkit-text-size-adjust: none !important;
                 font-family: ${fontFamily} !important;
+                ${vertical && linux ? 'font-feature-settings: "vert" 1, "vrt2" 1 !important;' : ''}
                 ${fontWeight ? `font-weight: ${fontWeight} !important;` : ''}
                 ${gridCss}
                 ${textSpacingCss}
                 ${fontSizeCss}
             }
+            ${vertical && linux ? '.hltr { font-feature-settings: normal !important; }' : ''}
             ${paragraphSpacingCss}
             .blur-wrapper {
                 display: table;
