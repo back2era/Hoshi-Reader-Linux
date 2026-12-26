@@ -58,8 +58,14 @@
     );
   }
   const textColor = params.get("tc");
+  let colorScheme = params.get("scheme") || "";
+  if (colorScheme) {
+    document.documentElement.style.colorScheme = colorScheme;
+  }
   if (textColor) {
     document.documentElement.style.setProperty("--hoshi-text-color", "#" + textColor);
+  } else if (colorScheme === "light" || colorScheme === "dark") {
+    document.documentElement.style.setProperty("--hoshi-text-color", colorScheme === "dark" ? "#fff" : "#000");
   }
 
   input.clickZone = Number(params.get("cz")) / 100;
@@ -101,11 +107,17 @@
       ? `column-width: 100vh !important; column-height: ${pageWidth} !important; column-wrap: wrap !important; row-gap: ${gap} !important; column-gap: 0 !important;`
       : `-webkit-column-axis: horizontal !important; column-width: ${spread ? imgWidth : "100vw"} !important; column-gap: ${gap} !important;`;
     style.textContent = `
-      :root { color-scheme: light dark; }
+      :root { color-scheme: ${colorScheme || "light dark"}; }
       :root { ${vertical ? `--hoshi-content-width: ${100 - paddingX}vw` : `--hoshi-content-height: ${100 - paddingY}vh`}; }
       html { background: transparent !important; }
-      @media (prefers-color-scheme: light) { :root { --hoshi-text-color: #000; } }
-      @media (prefers-color-scheme: dark) { :root { --hoshi-text-color: #fff; } }
+      ${
+        colorScheme === "light"
+          ? ":root { --hoshi-text-color: #000; }"
+          : colorScheme === "dark"
+            ? ":root { --hoshi-text-color: #fff; }"
+            : `@media (prefers-color-scheme: light) { :root { --hoshi-text-color: #000; } }
+      @media (prefers-color-scheme: dark) { :root { --hoshi-text-color: #fff; } }`
+      }
       html { -webkit-line-box-contain: block glyphs replaced; }
       html, body {
         overflow: hidden !important;
@@ -749,8 +761,14 @@
         window.hoshiSelection.highlightSelection(m.count);
         break;
       case "textcolor":
+        if (m.scheme) {
+          colorScheme = m.scheme;
+          document.documentElement.style.colorScheme = m.scheme;
+        }
         if (m.tc) {
           document.documentElement.style.setProperty("--hoshi-text-color", m.tc);
+        } else if (colorScheme === "light" || colorScheme === "dark") {
+          document.documentElement.style.setProperty("--hoshi-text-color", colorScheme === "dark" ? "#fff" : "#000");
         } else {
           document.documentElement.style.removeProperty("--hoshi-text-color");
         }

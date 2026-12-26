@@ -302,7 +302,7 @@
         `&sl=${dictConfig.scanLength}&snj=${dictConfig.scanNonJapaneseText ? 1 : 0}` +
         `&mod=${encodeURIComponent(hotkeyConfig.scanModifier)}&cl=${hotkeyConfig.clickLookup}` +
         `&sdl=${hotkeyConfig.scanDelay}&cz=${hotkeyConfig.pageClickZone}` +
-        `&tc=${readerText ? readerText.slice(1) : ""}` +
+        `&tc=${readerText ? readerText.slice(1) : ""}&scheme=${resolvedScheme()}` +
         `&stc=${encodeURIComponent(sasayakiTextColor)}&sbc=${encodeURIComponent(sasayakiBackgroundColor)}` +
         `&suc=${encodeURIComponent(sasayakiUnderlineColor)}&sut=${sasayakiConfig.sasayakiUnderlineThickness}`,
     );
@@ -1845,7 +1845,7 @@
   });
 
   $effect(() => {
-    postToFrame({ hoshi: "textcolor", tc: readerText });
+    postToFrame({ hoshi: "textcolor", tc: readerText, scheme: resolvedScheme() });
   });
 
   $effect(() => {
@@ -2069,7 +2069,7 @@
           use:frameRef={frame.key}
           src={frame.src}
           title=""
-          style="{iframeStyle}; background-color: {readerBg}"
+          style="{iframeStyle}; background-color: {readerBg}; color-scheme: {resolvedScheme()}"
           class:opacity-0={i < frames.length - 1 || resizing}
           class:pointer-events-none={i < frames.length - 1 || loading}
           class="absolute inset-x-0 top-0 border-0 transition-opacity duration-200"

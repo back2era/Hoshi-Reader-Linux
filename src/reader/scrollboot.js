@@ -14,6 +14,10 @@
     const fontFile = params.get('ffile');
     const fontWeight = Number(params.get('fw'));
     const textColor = params.get('tc');
+    let colorScheme = params.get('scheme') || '';
+    if (colorScheme) {
+        root.style.colorScheme = colorScheme;
+    }
     const sasayakiTextColor = params.get('stc');
     const sasayakiBackgroundColor = params.get('sbc');
     const sasayakiUnderlineColor = params.get('suc');
@@ -136,9 +140,14 @@
 
         style.textContent = `
             :root {
+                color-scheme: ${colorScheme || 'light dark'};
                 ${contentSizeCss}
             }
-            @media (prefers-color-scheme: light) {
+            ${colorScheme === 'light'
+                ? ':root { --hoshi-text-color: #000; }'
+                : colorScheme === 'dark'
+                    ? ':root { --hoshi-text-color: #fff; }'
+                    : `@media (prefers-color-scheme: light) {
                 :root {
                     --hoshi-text-color: #000;
                 }
@@ -147,7 +156,7 @@
                 :root {
                     --hoshi-text-color: #fff;
                 }
-            }
+            }`}
             html {
                 -webkit-line-box-contain: block glyphs replaced;
             }
@@ -318,6 +327,8 @@
         }
         if (textColor) {
             root.style.setProperty('--hoshi-text-color', '#' + textColor);
+        } else if (colorScheme === 'light' || colorScheme === 'dark') {
+            root.style.setProperty('--hoshi-text-color', colorScheme === 'dark' ? '#fff' : '#000');
         }
     }
 
@@ -488,9 +499,15 @@
         reader.scrollBy(sideways ? -dx : dy);
     }
 
-    function setTextColor(color) {
+    function setTextColor(color, scheme) {
+        if (scheme) {
+            colorScheme = scheme;
+            root.style.colorScheme = scheme;
+        }
         if (color) {
             root.style.setProperty('--hoshi-text-color', color);
+        } else if (colorScheme === 'light' || colorScheme === 'dark') {
+            root.style.setProperty('--hoshi-text-color', colorScheme === 'dark' ? '#fff' : '#000');
         } else {
             root.style.removeProperty('--hoshi-text-color');
         }
@@ -605,7 +622,7 @@
                 window.hoshiSelection.highlightSelection(m.count);
                 break;
             case 'textcolor':
-                setTextColor(m.tc);
+                setTextColor(m.tc, m.scheme);
                 break;
             case 'clear-selection':
                 window.hoshiSelection.clearSelection();
