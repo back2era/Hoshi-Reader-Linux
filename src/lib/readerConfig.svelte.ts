@@ -2,9 +2,105 @@ import { persisted } from "./persisted.svelte";
 import { isLinux, isMac } from "./platform";
 
 export type FuriganaMode = "Off" | "Dimmed" | "Toggle" | "Hidden";
-export type ThemeName = "System" | "Light" | "Dark" | "Sepia" | "Starlight" | "Custom";
+export type PresetThemeName =
+  | "EInkGray"
+  | "WarmDim"
+  | "SolarizedLight"
+  | "GruvboxLight"
+  | "EverforestLight"
+  | "CatppuccinLatte"
+  | "GruvboxDark";
+export type ThemeName = "System" | "Light" | "Dark" | "Sepia" | PresetThemeName | "Custom";
 export type UiTheme = "System" | "Light" | "Dark";
 export type ProgressCount = "Off" | "Characters" | "Pages";
+
+export type ReadingThemePreset = {
+  id: PresetThemeName;
+  daisyTheme: string;
+  zh: string;
+  en: string;
+  scheme: "light" | "dark";
+  backgroundColor: string;
+  textColor: string;
+  infoColor: string;
+};
+
+export const READING_THEME_PRESETS: ReadingThemePreset[] = [
+  {
+    id: "EInkGray",
+    daisyTheme: "hoshi-eink",
+    zh: "墨水灰纸",
+    en: "E-Ink Gray",
+    scheme: "light",
+    backgroundColor: "#dad7d0",
+    textColor: "#2f2e2c",
+    infoColor: "#6b6862",
+  },
+  {
+    id: "WarmDim",
+    daisyTheme: "hoshi-warm-dim",
+    zh: "暗牛皮纸",
+    en: "Warm Dim",
+    scheme: "light",
+    backgroundColor: "#d8ccb8",
+    textColor: "#352e24",
+    infoColor: "#6e6250",
+  },
+  {
+    id: "SolarizedLight",
+    daisyTheme: "hoshi-solarized-light",
+    zh: "Solarized 浅色",
+    en: "Solarized Light",
+    scheme: "light",
+    backgroundColor: "#eee8d5",
+    textColor: "#586e75",
+    infoColor: "#839496",
+  },
+  {
+    id: "GruvboxLight",
+    daisyTheme: "hoshi-gruvbox-light",
+    zh: "Gruvbox 浅色",
+    en: "Gruvbox Light",
+    scheme: "light",
+    backgroundColor: "#f2e5bc",
+    textColor: "#3c3836",
+    infoColor: "#7c6f64",
+  },
+  {
+    id: "EverforestLight",
+    daisyTheme: "hoshi-everforest-light",
+    zh: "Everforest 浅色",
+    en: "Everforest Light",
+    scheme: "light",
+    backgroundColor: "#f4f0ed",
+    textColor: "#5c6a72",
+    infoColor: "#829181",
+  },
+  {
+    id: "CatppuccinLatte",
+    daisyTheme: "hoshi-catppuccin-latte",
+    zh: "Catppuccin 拿铁",
+    en: "Catppuccin Latte",
+    scheme: "light",
+    backgroundColor: "#eff1f5",
+    textColor: "#4c4f69",
+    infoColor: "#6c6f85",
+  },
+  {
+    id: "GruvboxDark",
+    daisyTheme: "hoshi-gruvbox-dark",
+    zh: "Gruvbox 深色",
+    en: "Gruvbox Dark",
+    scheme: "dark",
+    backgroundColor: "#32302f",
+    textColor: "#d5c4a1",
+    infoColor: "#928374",
+  },
+];
+
+export const READING_THEME_MAP: Partial<Record<ThemeName, ReadingThemePreset>> = Object.fromEntries(
+  READING_THEME_PRESETS.map((preset) => [preset.id, preset]),
+);
 
 export type CustomTheme = {
   name: string;
@@ -27,7 +123,6 @@ export type ReaderConfig = {
   fontWeights: Record<string, number>;
   systemLightSepia: boolean;
   sepiaInvertInDark: boolean;
-  starlightSnowfall: boolean;
   customThemes: CustomTheme[];
   customTheme: number;
   verticalWriting: boolean;
@@ -78,7 +173,6 @@ const defaults: ReaderConfig = {
   fontWeights: {},
   systemLightSepia: false,
   sepiaInvertInDark: false,
-  starlightSnowfall: true,
   customThemes: [{
     name: "Default",
     uiTheme: "System",
@@ -139,9 +233,15 @@ type LegacyReaderConfig = ReaderConfig & {
   customBackgroundColor?: string;
   customTextColor?: string;
   customInfoColor?: string;
+  starlightSnowfall?: boolean;
 };
 
 const legacy = readerConfig as LegacyReaderConfig;
+if ((readerConfig.theme as string) === "Starlight" || legacy.starlightSnowfall !== undefined) {
+  if ((readerConfig.theme as string) === "Starlight") readerConfig.theme = "System";
+  delete legacy.starlightSnowfall;
+  saveReaderConfig();
+}
 if (legacy.customBackgroundColor !== undefined) {
   readerConfig.customThemes = [{
     name: "Default",

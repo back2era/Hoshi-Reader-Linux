@@ -2,7 +2,7 @@
   import { invoke } from "@tauri-apps/api/core";
   import { ask, open } from "@tauri-apps/plugin-dialog";
   import { Plus, Trash2 } from "@lucide/svelte";
-  import { defaultFonts, readerConfig, saveReaderConfig } from "./readerConfig.svelte";
+  import { READING_THEME_PRESETS, defaultFonts, readerConfig, saveReaderConfig } from "./readerConfig.svelte";
   import type { ProgressCount } from "./readerConfig.svelte";
   import SettingGroup from "./SettingGroup.svelte";
   import SettingsSection from "./SettingsSection.svelte";
@@ -30,7 +30,7 @@
   const progressCounts = $derived<ProgressCount[]>(
     readerConfig.continuousMode ? ["Off", "Characters"] : ["Off", "Characters", "Pages"],
   );
-  const themeLabels = $derived({ System: tr("跟随系统", "System"), Light: tr("浅色", "Light"), Dark: tr("深色", "Dark"), Sepia: tr("护眼", "Sepia"), Starlight: tr("星见圣夜", "Starlight"), Custom: tr("自定义", "Custom") } as const);
+  const themeLabels = $derived({ System: tr("跟随系统", "System"), Light: tr("浅色", "Light"), Dark: tr("深色", "Dark"), Sepia: tr("护眼", "Sepia"), Custom: tr("自定义", "Custom") } as const);
   const uiThemeLabels = $derived({ System: tr("跟随系统", "System"), Light: tr("浅色", "Light"), Dark: tr("深色", "Dark") } as const);
   const furiganaLabels = $derived({ Off: tr("显示", "Off"), Dimmed: tr("淡化", "Dimmed"), Toggle: tr("点击显示", "Toggle"), Hidden: tr("隐藏", "Hidden") } as const);
   const progressCountLabels = $derived({ Off: tr("关闭", "Off"), Characters: tr("字数", "Characters"), Pages: tr("页数", "Pages") } as const);
@@ -134,18 +134,39 @@
 {/snippet}
 
 {#snippet themePicker()}
-  <div class={compact ? "grid w-full grid-cols-3 gap-1.5" : "join w-full"}>
-    {#each ["System", "Light", "Dark", "Sepia", "Starlight", "Custom"] as const as theme (theme)}
-      <button
-        class="btn btn-sm {compact ? 'px-1' : 'join-item flex-1 px-0'} {readerConfig.theme === theme ? 'btn-active' : ''}"
-        onclick={() => {
-          readerConfig.theme = theme;
-          saveReaderConfig();
-        }}
-      >
-        {themeLabels[theme]}
-      </button>
-    {/each}
+  <div class="flex w-full flex-col gap-2">
+    <div class={compact ? "grid w-full grid-cols-5 gap-1" : "join w-full"}>
+      {#each ["System", "Light", "Dark", "Sepia", "Custom"] as const as theme (theme)}
+        <button
+          class="btn btn-sm {compact ? 'px-0.5 text-xs' : 'join-item flex-1 px-0'} {readerConfig.theme === theme ? 'btn-active' : ''}"
+          onclick={() => {
+            readerConfig.theme = theme;
+            saveReaderConfig();
+          }}
+        >
+          {themeLabels[theme]}
+        </button>
+      {/each}
+    </div>
+    <div class="grid {compact ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'} gap-1.5">
+      {#each READING_THEME_PRESETS as preset (preset.id)}
+        <button
+          class="flex items-center gap-2 rounded-box border px-2 py-1.5 text-left text-xs transition-colors {readerConfig.theme === preset.id
+            ? 'border-primary bg-primary/10 font-medium'
+            : 'border-base-300 hover:bg-base-200'}"
+          onclick={() => {
+            readerConfig.theme = preset.id;
+            saveReaderConfig();
+          }}
+        >
+          <span
+            class="flex size-5 shrink-0 items-center justify-center rounded-full border border-black/15 text-[10px] font-semibold"
+            style="background-color: {preset.backgroundColor}; color: {preset.textColor}"
+          >あ</span>
+          <span class="truncate">{tr(preset.zh, preset.en)}</span>
+        </button>
+      {/each}
+    </div>
   </div>
 {/snippet}
 
@@ -163,14 +184,6 @@
       label={tr("系统深色模式下反色", "Invert in Dark Mode")}
       {compact}
       bind:checked={readerConfig.sepiaInvertInDark}
-      onchange={saveReaderConfig}
-    />
-  {/if}
-  {#if readerConfig.theme === "Starlight"}
-    <SettingToggle
-      label={tr("书架飘雪动效", "Snowfall Effect on Bookshelf")}
-      {compact}
-      bind:checked={readerConfig.starlightSnowfall}
       onchange={saveReaderConfig}
     />
   {/if}

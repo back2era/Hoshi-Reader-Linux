@@ -107,30 +107,240 @@
 }
 
 @plugin "daisyui/theme" {
-  name: "hoshi-starlight";
+  name: "hoshi-eink";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #dad7d0;
+  --color-base-200: #d0cdc5;
+  --color-base-300: #c5c1b8;
+  --color-base-content: #2f2e2c;
+  --color-primary: #5e5a52;
+  --color-primary-content: #f4f2ee;
+  --color-secondary: #6b6862;
+  --color-secondary-content: #f4f2ee;
+  --color-accent: #5e5a52;
+  --color-accent-content: #f4f2ee;
+  --color-neutral: #464440;
+  --color-neutral-content: #efede8;
+  --color-info: #6b6862;
+  --color-info-content: #f4f2ee;
+  --color-success: oklch(62% 0.1 155);
+  --color-success-content: #f4f2ee;
+  --color-warning: oklch(72% 0.12 80);
+  --color-warning-content: #2f2e2c;
+  --color-error: oklch(58% 0.16 25);
+  --color-error-content: #fdf2f2;
+  --radius-selector: 2rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "hoshi-warm-dim";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #d8ccb8;
+  --color-base-200: #cec1ab;
+  --color-base-300: #c3b49c;
+  --color-base-content: #352e24;
+  --color-primary: #7a5c3c;
+  --color-primary-content: #faf5ec;
+  --color-secondary: #6e6250;
+  --color-secondary-content: #faf5ec;
+  --color-accent: #7a5c3c;
+  --color-accent-content: #faf5ec;
+  --color-neutral: #4f4436;
+  --color-neutral-content: #f5eee2;
+  --color-info: #6e6250;
+  --color-info-content: #faf5ec;
+  --color-success: oklch(60% 0.1 150);
+  --color-success-content: #faf5ec;
+  --color-warning: oklch(72% 0.12 75);
+  --color-warning-content: #352e24;
+  --color-error: oklch(56% 0.15 25);
+  --color-error-content: #fdf2f2;
+  --radius-selector: 2rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "hoshi-solarized-light";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #eee8d5;
+  --color-base-200: #e5dec8;
+  --color-base-300: #dbd3bc;
+  --color-base-content: #586e75;
+  --color-primary: #268bd2;
+  --color-primary-content: #fdf6e3;
+  --color-secondary: #2aa198;
+  --color-secondary-content: #fdf6e3;
+  --color-accent: #b58900;
+  --color-accent-content: #fdf6e3;
+  --color-neutral: #657b83;
+  --color-neutral-content: #fdf6e3;
+  --color-info: #268bd2;
+  --color-info-content: #fdf6e3;
+  --color-success: #859900;
+  --color-success-content: #fdf6e3;
+  --color-warning: #b58900;
+  --color-warning-content: #fdf6e3;
+  --color-error: #dc322f;
+  --color-error-content: #fdf6e3;
+  --radius-selector: 2rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "hoshi-gruvbox-light";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #f2e5bc;
+  --color-base-200: #ebdbb2;
+  --color-base-300: #e0cfa0;
+  --color-base-content: #3c3836;
+  --color-primary: #b57614;
+  --color-primary-content: #fbf1c7;
+  --color-secondary: #79740e;
+  --color-secondary-content: #fbf1c7;
+  --color-accent: #af3a03;
+  --color-accent-content: #fbf1c7;
+  --color-neutral: #504945;
+  --color-neutral-content: #fbf1c7;
+  --color-info: #076678;
+  --color-info-content: #fbf1c7;
+  --color-success: #79740e;
+  --color-success-content: #fbf1c7;
+  --color-warning: #b57614;
+  --color-warning-content: #fbf1c7;
+  --color-error: #9d0006;
+  --color-error-content: #fbf1c7;
+  --radius-selector: 2rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "hoshi-everforest-light";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #f4f0ed;
+  --color-base-200: #ebe6e0;
+  --color-base-300: #e0d9d0;
+  --color-base-content: #5c6a72;
+  --color-primary: #8da101;
+  --color-primary-content: #fffbef;
+  --color-secondary: #35a77c;
+  --color-secondary-content: #fffbef;
+  --color-accent: #f57d26;
+  --color-accent-content: #fffbef;
+  --color-neutral: #708089;
+  --color-neutral-content: #fffbef;
+  --color-info: #3a94c5;
+  --color-info-content: #fffbef;
+  --color-success: #8da101;
+  --color-success-content: #fffbef;
+  --color-warning: #dfa000;
+  --color-warning-content: #3c474d;
+  --color-error: #f85552;
+  --color-error-content: #fffbef;
+  --radius-selector: 2rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "hoshi-catppuccin-latte";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #eff1f5;
+  --color-base-200: #e6e9ef;
+  --color-base-300: #dce0e8;
+  --color-base-content: #4c4f69;
+  --color-primary: #1e66f5;
+  --color-primary-content: #eff1f5;
+  --color-secondary: #8839ef;
+  --color-secondary-content: #eff1f5;
+  --color-accent: #179299;
+  --color-accent-content: #eff1f5;
+  --color-neutral: #6c6f85;
+  --color-neutral-content: #eff1f5;
+  --color-info: #04a5e5;
+  --color-info-content: #eff1f5;
+  --color-success: #40a02b;
+  --color-success-content: #eff1f5;
+  --color-warning: #df8e1d;
+  --color-warning-content: #eff1f5;
+  --color-error: #d20f39;
+  --color-error-content: #eff1f5;
+  --radius-selector: 2rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "hoshi-gruvbox-dark";
   default: false;
   prefersdark: true;
   color-scheme: dark;
-  --color-base-100: #111726;
-  --color-base-200: #161f33;
-  --color-base-300: #222d47;
-  --color-base-content: #e6edf8;
-  --color-primary: #e8c97a;
-  --color-primary-content: #1a150a;
-  --color-secondary: #8ea8d9;
-  --color-secondary-content: #0e1422;
-  --color-accent: #c85a66;
-  --color-accent-content: #fdf2f4;
-  --color-neutral: #24314d;
-  --color-neutral-content: #e6edf8;
-  --color-info: #7db4e0;
-  --color-info-content: #0e1422;
-  --color-success: #79c49d;
-  --color-success-content: #0e1e16;
-  --color-warning: #e8c97a;
-  --color-warning-content: #1a150a;
-  --color-error: #d86a76;
-  --color-error-content: #fdf2f4;
+  --color-base-100: #32302f;
+  --color-base-200: #3c3836;
+  --color-base-300: #504945;
+  --color-base-content: #d5c4a1;
+  --color-primary: #d79921;
+  --color-primary-content: #282828;
+  --color-secondary: #b8bb26;
+  --color-secondary-content: #282828;
+  --color-accent: #fe8019;
+  --color-accent-content: #282828;
+  --color-neutral: #665c54;
+  --color-neutral-content: #ebdbb2;
+  --color-info: #83a598;
+  --color-info-content: #282828;
+  --color-success: #b8bb26;
+  --color-success-content: #282828;
+  --color-warning: #fabd2f;
+  --color-warning-content: #282828;
+  --color-error: #fb4934;
+  --color-error-content: #282828;
   --radius-selector: 2rem;
   --radius-field: 0.25rem;
   --radius-box: 0.5rem;
@@ -219,54 +429,5 @@ html.dragging * {
 @keyframes statistics-gauge-fill {
   from {
     stroke-dashoffset: 100;
-  }
-}
-
-[data-theme="hoshi-starlight"] .menu-active {
-  background-color: color-mix(in oklab, #e8c97a 14%, #161f33);
-  color: #f3dc9b;
-}
-
-@keyframes starlight-fall {
-  0% {
-    transform: translate3d(0, -16px, 0);
-    opacity: 0;
-  }
-  12% {
-    opacity: var(--flake-opacity, 0.45);
-  }
-  85% {
-    opacity: var(--flake-opacity, 0.45);
-  }
-  100% {
-    transform: translate3d(var(--flake-drift, 18px), 102vh, 0);
-    opacity: 0;
-  }
-}
-
-@keyframes starlight-twinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 0.85;
-  }
-}
-
-.starlight-flake {
-  animation: starlight-fall var(--flake-duration, 16s) linear infinite;
-  animation-delay: var(--flake-delay, 0s);
-}
-
-.starlight-twinkle {
-  animation: starlight-twinkle var(--twinkle-duration, 4.5s) ease-in-out infinite;
-  animation-delay: var(--twinkle-delay, 0s);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .starlight-flake,
-  .starlight-twinkle {
-    animation: none;
   }
 }

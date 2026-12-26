@@ -12,7 +12,6 @@
   import ManageShelves from "./lib/ManageShelves.svelte";
   import Rail from "./lib/Rail.svelte";
   import Reader from "./lib/Reader.svelte";
-  import StarlightDecor from "./lib/StarlightDecor.svelte";
   import { readerConfig } from "./lib/readerConfig.svelte";
   import type { BookHighlight } from "./lib/highlights";
   import Settings, { settingsTabLabel, settingsTabs, type SettingsTab } from "./lib/Settings.svelte";
@@ -365,9 +364,6 @@
   {/key}
 {:else}
   <div class="relative flex h-full">
-    {#if readerConfig.theme === "Starlight"}
-      <StarlightDecor snowfall={readerConfig.starlightSnowfall} />
-    {/if}
     <Rail {view} onNavigate={(v) => (view = v)} />
 
     {#if hasSource}

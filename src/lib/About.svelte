@@ -4,8 +4,6 @@
   import { ExternalLink } from "@lucide/svelte";
   import { aboutLicenses } from "./aboutLicenses";
   import artwork from "../../src-tauri/icons/Hoshi.icon/Assets/Artwork.png";
-  import starlightArtwork from "../assets/starlight_artwork.jpg";
-  import { readerConfig } from "./readerConfig.svelte";
   import SettingsSection from "./SettingsSection.svelte";
   import SettingRow from "./SettingRow.svelte";
   import { tr } from "./i18n.svelte";
@@ -41,7 +39,7 @@
 </script>
 
 <div class="card overflow-hidden border border-base-300 bg-base-100">
-  <img src={readerConfig.theme === "Starlight" ? starlightArtwork : artwork} alt="" draggable="false" class="h-44 w-full object-cover object-[center_66%] [mask-image:linear-gradient(to_bottom,black_30%,transparent)]" />
+  <img src={artwork} alt="" draggable="false" class="h-44 w-full object-cover object-[center_66%] [mask-image:linear-gradient(to_bottom,black_30%,transparent)]" />
   <div class="card-body -mt-6">
     <div class="mb-2">
       <h2 class="text-2xl font-semibold">Hoshi Reader Desktop (Linux)</h2>

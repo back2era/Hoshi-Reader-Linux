@@ -1,4 +1,4 @@
-import { readerConfig, type ThemeName } from "./readerConfig.svelte";
+import { READING_THEME_MAP, readerConfig, type ThemeName } from "./readerConfig.svelte";
 
 const media = window.matchMedia("(prefers-color-scheme: dark)");
 const os = $state({ dark: media.matches });
@@ -7,8 +7,10 @@ media.addEventListener("change", (e) => {
 });
 
 function schemeOf(theme: ThemeName): "light" | "dark" | null {
+  const preset = READING_THEME_MAP[theme];
+  if (preset) return preset.scheme;
   if (theme === "Light" || theme === "Sepia") return "light";
-  if (theme === "Dark" || theme === "Starlight") return "dark";
+  if (theme === "Dark") return "dark";
   return null;
 }
 
@@ -38,7 +40,8 @@ function sepiaActive(): boolean {
 }
 
 export function readerBackground(): string {
-  if (readerConfig.theme === "Starlight") return "#101626";
+  const preset = READING_THEME_MAP[readerConfig.theme];
+  if (preset) return preset.backgroundColor;
   if (sepiaInverted()) return "#18150c";
   if (sepiaActive()) return "#f2e2c9";
   if (readerConfig.theme === "Custom") return customTheme().backgroundColor;
@@ -46,19 +49,22 @@ export function readerBackground(): string {
 }
 
 export function readerTextColor(): string | null {
-  if (readerConfig.theme === "Starlight") return "#e4ebf7";
+  const preset = READING_THEME_MAP[readerConfig.theme];
+  if (preset) return preset.textColor;
   if (sepiaInverted()) return "#f2e2c9";
   if (sepiaActive()) return "#332a1b";
   return readerConfig.theme === "Custom" ? customTheme().textColor : null;
 }
 
 export function infoColor(): string | null {
-  if (readerConfig.theme === "Starlight") return "#a89d7f";
+  const preset = READING_THEME_MAP[readerConfig.theme];
+  if (preset) return preset.infoColor;
   return readerConfig.theme === "Custom" ? customTheme().infoColor : null;
 }
 
-export function chromeTheme(reading: boolean): "hoshi-light" | "hoshi-dark" | "hoshi-sepia" | "hoshi-starlight" {
-  if (readerConfig.theme === "Starlight") return "hoshi-starlight";
+export function chromeTheme(reading: boolean): string {
+  const preset = READING_THEME_MAP[readerConfig.theme];
+  if (preset) return preset.daisyTheme;
   if (reading && sepiaActive() && !sepiaInverted()) return "hoshi-sepia";
   return resolvedScheme() === "dark" ? "hoshi-dark" : "hoshi-light";
 }
