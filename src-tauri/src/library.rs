@@ -1519,3 +1519,84 @@ pub fn cover_protocol(app: &AppHandle, request: Request<Vec<u8>>) -> Response<Ve
         .body(bytes)
         .unwrap()
 }
+
+const BOOKMARK_IMAGE_STEM: &str = "bookmark_image";
+const BOOKMARK_IMAGE_MAX_BYTES: u64 = 4 * 1024 * 1024;
+const BOOKMARK_IMAGE_EXTS: &[(&str, &str)] = &[
+    ("png", "image/png"),
+    ("gif", "image/gif"),
+    ("webp", "image/webp"),
+    ("jpg", "image/jpeg"),
+    ("jpeg", "image/jpeg"),
+    ("svg", "image/svg+xml"),
+];
+
+fn bookmark_image_mime(ext: &str) -> Option<&'static str> {
+    let lower = ext.to_ascii_lowercase();
+    BOOKMARK_IMAGE_EXTS
+        .iter()
+        .find(|(e, _)| *e == lower)
+        .map(|(_, m)| *m)
+}
+
+fn find_bookmark_image(app: &AppHandle) -> Option<(PathBuf, &'static str)> {
+    let dir = app.path().app_data_dir().ok()?;
+    for (ext, mime) in BOOKMARK_IMAGE_EXTS {
+        let candidate = dir.join(format!("{BOOKMARK_IMAGE_STEM}.{ext}"));
+        if candidate.is_file() {
+            return Some((candidate, *mime));
+        }
+    }
+    None
+}
+
+fn remove_bookmark_images(app: &AppHandle) {
+    if let Ok(dir) = app.path().app_data_dir() {
+        for (ext, _) in BOOKMARK_IMAGE_EXTS {
+            let _ = fs::remove_file(dir.join(format!("{BOOKMARK_IMAGE_STEM}.{ext}")));
+        }
+    }
+}
+
+fn encode_data_url(mime: &str, bytes: &[u8]) -> String {
+    use base64::Engine;
+    format!(
+        "data:{mime};base64,{}",
+        base64::engine::general_purpose::STANDARD.encode(bytes)
+    )
+}
+
+#[tauri::command]
+pub fn load_bookmark_image(app: AppHandle) -> Option<String> {
+    let (path, mime) = find_bookmark_image(&app)?;
+    let bytes = fs::read(path).ok()?;
+    Some(encode_data_url(mime, &bytes))
+}
+
+#[tauri::command]
+pub fn set_bookmark_image(app: AppHandle, path: String) -> Result<String, String> {
+    let source = PathBuf::from(&path);
+    let ext = source
+        .extension()
+        .and_then(|e| e.to_str())
+        .ok_or_else(|| "Unsupported image format".to_string())?
+        .to_ascii_lowercase();
+    let mime = bookmark_image_mime(&ext)
+        .ok_or_else(|| "Supported formats: PNG, GIF, WebP, JPG, SVG".to_string())?;
+    let meta = fs::metadata(&source).map_err(|e| e.to_string())?;
+    if meta.len() > BOOKMARK_IMAGE_MAX_BYTES {
+        return Err("Image must be 4 MB or smaller".to_string());
+    }
+    let bytes = fs::read(&source).map_err(|e| e.to_string())?;
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    remove_bookmark_images(&app);
+    fs::write(dir.join(format!("{BOOKMARK_IMAGE_STEM}.{ext}")), &bytes)
+        .map_err(|e| e.to_string())?;
+    Ok(encode_data_url(mime, &bytes))
+}
+
+#[tauri::command]
+pub fn clear_bookmark_image(app: AppHandle) {
+    remove_bookmark_images(&app);
+}

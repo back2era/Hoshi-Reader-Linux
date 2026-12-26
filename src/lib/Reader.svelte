@@ -51,6 +51,7 @@
   import { tr } from "./i18n.svelte";
   import { schemeUrl } from "./scheme";
   import { readerConfig } from "./readerConfig.svelte";
+  import { bookmarkImage, loadBookmarkImage } from "./bookmarkImage.svelte";
   import Appearance from "./Appearance.svelte";
   import SasayakiSettings from "./SasayakiSettings.svelte";
   import SettingGroup from "./SettingGroup.svelte";
@@ -526,6 +527,8 @@
   };
 
   let marker = $state<{ x: number; y: number; inset: number } | null>(null);
+  let bookmarkPeeking = $state(true);
+  loadBookmarkImage();
   let lookupSeq = 0;
   let popups = $state<PopupInstance[]>([]);
   let popupViews = $state<Popup[]>([]);
@@ -1523,7 +1526,10 @@
     if (repeat) return;
     if (key === "F11") toggleFullscreen();
     else if (key === hotkeyConfig.toggleTracking) toggleTracking();
-    else if (key === hotkeyConfig.manualBookmark) postToFrame({ hoshi: "bookmark-mode" });
+    else if (key === hotkeyConfig.manualBookmark) {
+      bookmarkPeeking = true;
+      postToFrame({ hoshi: "bookmark-mode" });
+    }
     else if (key === hotkeyConfig.exitReader) {
       onClose();
     }
@@ -1678,8 +1684,10 @@
         saveBookmark();
         if (pageAdvance) postToFrame({ hoshi: "page-cues", play: m.dir ? m.dir === "forward" : null });
         if (m.jump) {
+          bookmarkPeeking = true;
           stats.resetTrackingBaseline();
         } else {
+          if (readerConfig.bookmarkAutoHide) bookmarkPeeking = false;
           clearForwardHistory();
           stats.flushStats();
           if (
@@ -2086,20 +2094,79 @@
       </div>
     {/if}
     {#if marker && !continuous && !loading && !(readerConfig.paragraphMode && readerConfig.paragraphHideBookmark)}
-      <div
-        class="pointer-events-none absolute text-base-content/50 transition-opacity duration-200"
-        class:opacity-0={resizing}
-        style="{vertical
-          ? `top: ${markerTop(marker.inset)}px; left: ${chromeInsetX + frameInset + marker.x}px`
-          : `top: ${chromeInset + marker.y - 8}px; left: ${Math.max(
-              0,
-              chromeInsetX + frameInset + marker.x - 20,
-            )}px`}{readerInfo
-          ? `; color: ${readerInfo}`
-          : ''}"
-      >
-        <BookmarkIcon size={16} fill="currentColor" />
-      </div>
+      {@const useFloating = readerConfig.bookmarkStyle === "Floating"}
+      {@const showFloating = !readerConfig.bookmarkAutoHide || bookmarkPeeking}
+      {#if useFloating && vertical}
+        {@const lineX = chromeInsetX + frameInset + marker.x}
+        {@const accent = readerConfig.bookmarkAccent || "#9E7BB5"}
+        {@const spriteSize = Math.min(80, Math.max(36, readerConfig.bookmarkSize || 56))}
+        {@const charmHeight = bookmarkImage.src ? spriteSize : 24}
+        {@const tipY = Math.max(charmHeight + 18, Math.min(chromeInset + frameHeight - 10, chromeInset + marker.y))}
+        {@const stemHeight = Math.max(8, tipY - charmHeight - 8)}
+        <div
+          class="pointer-events-none absolute z-10 flex flex-col items-center transition-opacity duration-500"
+          class:opacity-0={resizing || !showFloating}
+          style="top: 4px; left: {lineX}px; transform: translateX(-50%);"
+        >
+          {#if bookmarkImage.src}
+            <img
+              src={bookmarkImage.src}
+              alt=""
+              class="select-none object-contain"
+              style="max-width: {spriteSize}px; max-height: {spriteSize}px; image-rendering: pixelated; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.36));"
+            />
+          {:else}
+            <div
+              class="flex h-6 w-6 items-center justify-center rounded-full"
+              style="background: {accent}22; border: 1px solid {accent}88; box-shadow: 0 2px 8px {accent}44;"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill={accent}>
+                <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+              </svg>
+            </div>
+          {/if}
+          <div
+            style="width: 1.5px; height: {stemHeight}px; background: linear-gradient(to bottom, {accent}cc, {accent}); opacity: 0.9;"
+          ></div>
+          <div
+            style="width: 7px; height: 7px; transform: rotate(45deg); background: {accent}; box-shadow: 0 0 6px {accent};"
+          ></div>
+        </div>
+      {:else if useFloating}
+        {@const accent = readerConfig.bookmarkAccent || "#9E7BB5"}
+        <div
+          class="pointer-events-none absolute z-10 flex items-center gap-1 transition-opacity duration-500"
+          class:opacity-0={resizing || !showFloating}
+          style="top: {chromeInset + marker.y - 10}px; left: {Math.max(4, chromeInsetX + frameInset + marker.x - 32)}px;"
+        >
+          {#if bookmarkImage.src}
+            <img
+              src={bookmarkImage.src}
+              alt=""
+              class="select-none object-contain"
+              style="max-width: 24px; max-height: 24px; image-rendering: pixelated; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.3));"
+            />
+          {:else}
+            <div style="width: 7px; height: 7px; transform: rotate(45deg); background: {accent}; box-shadow: 0 0 6px {accent};"></div>
+          {/if}
+          <div style="width: 14px; height: 1.5px; background: {accent}; opacity: 0.85;"></div>
+        </div>
+      {:else}
+        <div
+          class="pointer-events-none absolute text-base-content/50 transition-opacity duration-200"
+          class:opacity-0={resizing}
+          style="{vertical
+            ? `top: ${markerTop(marker.inset)}px; left: ${chromeInsetX + frameInset + marker.x}px`
+            : `top: ${chromeInset + marker.y - 8}px; left: ${Math.max(
+                0,
+                chromeInsetX + frameInset + marker.x - 20,
+              )}px`}{readerInfo
+            ? `; color: ${readerInfo}`
+            : ''}"
+        >
+          <BookmarkIcon size={16} fill="currentColor" />
+        </div>
+      {/if}
     {/if}
 
     {#if spreadCorners}

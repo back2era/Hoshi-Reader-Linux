@@ -13,6 +13,7 @@ export type PresetThemeName =
 export type ThemeName = "System" | "Light" | "Dark" | "Sepia" | PresetThemeName | "Custom";
 export type UiTheme = "System" | "Light" | "Dark";
 export type ProgressCount = "Off" | "Characters" | "Pages";
+export type BookmarkStyle = "Classic" | "Floating";
 
 export type ReadingThemePreset = {
   id: PresetThemeName;
@@ -164,6 +165,10 @@ export type ReaderConfig = {
   popupScale: number;
   popupActionBar: boolean;
   popupDisableTransparency: boolean;
+  bookmarkStyle: BookmarkStyle;
+  bookmarkAutoHide: boolean;
+  bookmarkAccent: string;
+  bookmarkSize: number;
 };
 
 const defaults: ReaderConfig = {
@@ -220,6 +225,10 @@ const defaults: ReaderConfig = {
   popupScale: 1.0,
   popupActionBar: false,
   popupDisableTransparency: false,
+  bookmarkStyle: "Floating",
+  bookmarkAutoHide: true,
+  bookmarkAccent: "#9E7BB5",
+  bookmarkSize: 56,
 };
 
 const store = persisted<ReaderConfig>("reader.config", defaults);

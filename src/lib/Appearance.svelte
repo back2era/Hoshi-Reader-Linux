@@ -3,7 +3,8 @@
   import { ask, open } from "@tauri-apps/plugin-dialog";
   import { Plus, Trash2 } from "@lucide/svelte";
   import { READING_THEME_PRESETS, defaultFonts, readerConfig, saveReaderConfig } from "./readerConfig.svelte";
-  import type { ProgressCount } from "./readerConfig.svelte";
+  import type { BookmarkStyle, ProgressCount } from "./readerConfig.svelte";
+  import { bookmarkImage, clearBookmarkImage, importBookmarkImage, loadBookmarkImage } from "./bookmarkImage.svelte";
   import SettingGroup from "./SettingGroup.svelte";
   import SettingsSection from "./SettingsSection.svelte";
   import SettingRow from "./SettingRow.svelte";
@@ -34,6 +35,25 @@
   const uiThemeLabels = $derived({ System: tr("跟随系统", "System"), Light: tr("浅色", "Light"), Dark: tr("深色", "Dark") } as const);
   const furiganaLabels = $derived({ Off: tr("显示", "Off"), Dimmed: tr("淡化", "Dimmed"), Toggle: tr("点击显示", "Toggle"), Hidden: tr("隐藏", "Hidden") } as const);
   const progressCountLabels = $derived({ Off: tr("关闭", "Off"), Characters: tr("字数", "Characters"), Pages: tr("页数", "Pages") } as const);
+  const bookmarkStyles: BookmarkStyle[] = ["Floating", "Classic"];
+  const bookmarkStyleLabels = $derived({ Floating: tr("浮层挂签", "Floating"), Classic: tr("经典图标", "Classic") } as const);
+  const bookmarkAccents = ["#9E7BB5", "#B8443A", "#C1912E", "#4E8C88", "#6B7280"];
+  let bookmarkError = $state("");
+  loadBookmarkImage();
+
+  async function pickBookmarkImage() {
+    bookmarkError = "";
+    const selected = await open({
+      multiple: false,
+      filters: [{ name: tr("图片", "Images"), extensions: ["png", "gif", "webp", "jpg", "jpeg", "svg"] }],
+    });
+    if (typeof selected !== "string") return;
+    try {
+      await importBookmarkImage(selected);
+    } catch (error) {
+      bookmarkError = String(error);
+    }
+  }
   const tabLabels = $derived({ Layout: tr("排版", "Layout"), Display: tr("显示", "Display"), Popup: tr("弹窗", "Popup") } as const);
   const languageLabels = [
     ["system", () => tr("跟随系统", "System")],
@@ -623,6 +643,87 @@
   />
 {/snippet}
 
+{#snippet bookmark()}
+  <SettingRow label={tr("书签样式", "Bookmark Style")} {compact}>
+    <div class="join">
+      {#each bookmarkStyles as style (style)}
+        <button
+          class="btn join-item btn-sm {readerConfig.bookmarkStyle === style ? 'btn-active' : ''}"
+          onclick={() => {
+            readerConfig.bookmarkStyle = style;
+            saveReaderConfig();
+          }}
+        >
+          {bookmarkStyleLabels[style]}
+        </button>
+      {/each}
+    </div>
+  </SettingRow>
+  {#if readerConfig.bookmarkStyle === "Floating"}
+    <SettingToggle
+      label={tr("翻页后自动隐藏", "Auto-hide on Page Turn")}
+      {compact}
+      bind:checked={readerConfig.bookmarkAutoHide}
+      onchange={saveReaderConfig}
+    />
+    <SettingRow label={tr("指示线颜色", "Accent Color")} {compact}>
+      <div class="flex items-center gap-1.5">
+        {#each bookmarkAccents as color (color)}
+          <button
+            type="button"
+            class="h-5 w-5 rounded-full border transition-transform hover:scale-110 {readerConfig.bookmarkAccent.toLowerCase() === color.toLowerCase() ? 'ring-2 ring-base-content/60 ring-offset-1 ring-offset-base-100' : 'border-base-content/20'}"
+            style="background: {color};"
+            aria-label={color}
+            onclick={() => {
+              readerConfig.bookmarkAccent = color;
+              saveReaderConfig();
+            }}
+          ></button>
+        {/each}
+        <input
+          type="color"
+          class="h-6 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
+          bind:value={readerConfig.bookmarkAccent}
+          oninput={saveReaderConfig}
+        />
+      </div>
+    </SettingRow>
+    <SettingSlider
+      label={tr("挂签大小", "Marker Size")}
+      {compact}
+      min={36}
+      max={80}
+      step={2}
+      display="{readerConfig.bookmarkSize}px"
+      bind:value={readerConfig.bookmarkSize}
+      onchange={saveReaderConfig}
+    />
+    <SettingRow label={tr("自定义像素图", "Custom Image")} {compact}>
+      <div class="flex items-center gap-2">
+        {#if bookmarkImage.src}
+          <img
+            src={bookmarkImage.src}
+            alt=""
+            class="h-7 w-7 rounded border border-base-300 object-contain"
+            style="image-rendering: pixelated;"
+          />
+        {/if}
+        <button type="button" class="btn btn-outline btn-xs" onclick={pickBookmarkImage}>
+          {bookmarkImage.src ? tr("更换", "Replace") : tr("导入 PNG/GIF", "Import PNG/GIF")}
+        </button>
+        {#if bookmarkImage.src}
+          <button type="button" class="btn btn-ghost btn-xs text-error" onclick={() => clearBookmarkImage()}>
+            {tr("清除", "Clear")}
+          </button>
+        {/if}
+      </div>
+    </SettingRow>
+    {#if bookmarkError}
+      <span class="text-xs text-error">{bookmarkError}</span>
+    {/if}
+  {/if}
+{/snippet}
+
 {#snippet popupSliders()}
   <SettingSlider
     label={tr("宽度", "Width")}
@@ -702,6 +803,7 @@
     <SettingGroup>{@render fullscreen()}</SettingGroup>
     <SettingGroup>{@render progress()}</SettingGroup>
     <SettingGroup>{@render display()}</SettingGroup>
+    <SettingGroup>{@render bookmark()}</SettingGroup>
   {:else}
     <SettingGroup>{@render popupSliders()}</SettingGroup>
     <SettingGroup>{@render popupToggles()}</SettingGroup>
@@ -732,6 +834,7 @@
   <SettingsSection title={tr("窗口", "Window")}>{@render fullscreen()}</SettingsSection>
   <SettingsSection title={tr("进度", "Progress")}>{@render progress()}</SettingsSection>
   <SettingsSection title={tr("显示", "Display")}>{@render display()}</SettingsSection>
+  <SettingsSection title={tr("书签", "Bookmark")}>{@render bookmark()}</SettingsSection>
   <SettingsSection title={tr("查词弹窗", "Popup")}>{@render popupSliders()}{@render popupToggles()}</SettingsSection>
 {/if}
 
