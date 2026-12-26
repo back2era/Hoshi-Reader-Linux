@@ -25,7 +25,14 @@ Standalone Linux port of [Hoshi-Reader-Desktop-CN](https://github.com/back2era/H
 - Pop-up dictionary supporting Yomitan term, frequency, pitch, and kanji dictionaries (via `hoshidicts-rs`)
 - **Live Bilingual UI (简体中文 / English / System)** — switch anytime in **Settings → Appearance → 语言 / Language** (also applies live to the popup dictionary and deinflection labels)
 - **Per-book Glossary Notes panel** — select text while reading, right-click → *Add to Book Notes / 添加到本书注释*
-- **Midnight Starlight theme (`星见圣夜 / Starlight`)** with optional snowfall effect
+- **7 Built-in Community Reading Themes** — one-click swatch presets with matching full-UI themes (replaces the removed Midnight Starlight theme):
+  - `E-Ink Gray / 墨水灰纸` (`#dad7d0` / `#2f2e2c`)
+  - `Warm Dim / 暗牛皮纸` (`#d8ccb8` / `#352e24`)
+  - `Solarized Light / Solarized 浅色` (`#eee8d5` / `#586e75`)
+  - `Gruvbox Light / Gruvbox 浅色` (`#f2e5bc` / `#3c3836`)
+  - `Everforest Light / Everforest 浅色` (`#f4f0ed` / `#5c6a72`)
+  - `Catppuccin Latte / Catppuccin 拿铁` (`#eff1f5` / `#4c4f69`)
+  - `Gruvbox Dark / Gruvbox 深色` (`#32302f` / `#d5c4a1`)
 - **OS `.epub` file association & single-instance** — open `.epub` files directly from Nautilus/Dolphin/CLI (`Exec=hoshi-reader %F`, D-Bus single-instance)
 - **In-app Google OAuth credentials** — configure Google Drive sync Client ID & Secret directly in **Settings → Syncing** (no rebuild required)
 - Audio support for local (`local_audio` SQLite database) and remote sources
@@ -40,6 +47,11 @@ Standalone Linux port of [Hoshi-Reader-Desktop-CN](https://github.com/back2era/H
   - Credential storage via `secret-tool` (libsecret / Secret Service) with `0600` file fallback (`$XDG_DATA_HOME/hoshi-reader/auth.json`)
   - Native desktop titlebar and window decorations (`tauri.linux.conf.json`)
   - Default CJK fonts (`Noto Serif CJK JP`, `Noto Sans CJK JP`, `Noto Serif JP`, `Noto Sans JP`, `Droid Sans Fallback`)
+  - WebKitGTK & Wayland fixes:
+    - OpenType `vert` / `vrt2` features enabled for proper vertical Japanese punctuation rendering
+    - Synced reader `iframe` `color-scheme` and default text color so Sepia/Light themes render accurately on dark GTK themes
+    - Saved window size, maximized, and fullscreen state applied before window creation on Linux (skips unsupported `POSITION` on Wayland) + bookmark flush on close
+    - Ignores synthetic `mousemove` events and cancels pending hover-scan timers during page turns and scrolling to prevent accidental lookup popups
 
 ## Linux Notes / Linux 平台说明
 
