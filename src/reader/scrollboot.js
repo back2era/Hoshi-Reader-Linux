@@ -478,6 +478,7 @@
     }
 
     function turn(direction) {
+        input.cancelScan();
         const viewSize = vertical ? document.body.clientWidth : document.body.clientHeight;
         const step = viewSize * 0.8 * (direction === 'forward' ? 1 : -1);
 

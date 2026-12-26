@@ -560,6 +560,7 @@
 
   function turn(dir) {
     if (!sized()) return;
+    input.cancelScan();
     window.hoshiHighlights.clearSearchHighlight();
     window.hoshiParagraph.finishTextAnimation();
     if (r.paginate(dir) === "limit") {

@@ -27,6 +27,7 @@ window.hoshiInput = (function () {
         clickAdvance: false,
         clickZone: 0,
         trackMouse: false,
+        cancelScan,
         setupImages,
         setupImage
     };
@@ -41,6 +42,11 @@ window.hoshiInput = (function () {
     let secondaryLookup = false;
     let selectionDismissed = false;
     let pressedSelection = null;
+
+    function cancelScan() {
+        clearTimeout(scanTimer);
+        scanTimer = 0;
+    }
 
     window.scanNonJapaneseText = params.get('snj') !== '0';
 
@@ -152,9 +158,14 @@ window.hoshiInput = (function () {
             post({ hoshi: 'mouse-activity' });
         }
         mouseButtons = e.buttons;
+        // Ignore synthetic mousemove events fired by WebKitGTK when page content
+        // shifts beneath a stationary cursor during pagination or scrolling.
+        if (lastMouse && e.clientX === lastMouse.x && e.clientY === lastMouse.y) {
+            return;
+        }
         lastMouse = { x: e.clientX, y: e.clientY };
         document.documentElement.classList.toggle('edge', !!clickEdge(e.clientX));
-        clearTimeout(scanTimer);
+        cancelScan();
         if (e.buttons & ~scanButtonMask) {
             return;
         }
@@ -179,7 +190,7 @@ window.hoshiInput = (function () {
     function onMouseLeave() {
         lastMouse = null;
         document.documentElement.classList.remove('edge');
-        clearTimeout(scanTimer);
+        cancelScan();
     }
 
     function onScanKeyDown(e) {
@@ -209,7 +220,7 @@ window.hoshiInput = (function () {
 
     function onMouseDown(e) {
         mouseButtons = e.buttons;
-        clearTimeout(scanTimer);
+        cancelScan();
 
         if (e.button === scanButton) {
             e.preventDefault();
@@ -450,6 +461,7 @@ window.hoshiInput = (function () {
     document.addEventListener('selectstart', onSelectStart);
     document.addEventListener('mouseup', onMouseUp);
     document.addEventListener('auxclick', onAuxClick);
+    document.addEventListener('wheel', cancelScan, { capture: true, passive: true });
     document.addEventListener('click', onLinkClick);
     window.addEventListener('keydown', onKeyDown);
 
