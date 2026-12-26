@@ -13,6 +13,7 @@
   import Rail from "./lib/Rail.svelte";
   import Reader from "./lib/Reader.svelte";
   import { readerConfig } from "./lib/readerConfig.svelte";
+  import { showContextMenu } from "./lib/contextMenu";
   import type { BookHighlight } from "./lib/highlights";
   import Settings, { settingsTabLabel, settingsTabs, type SettingsTab } from "./lib/Settings.svelte";
   import SourceList from "./lib/SourceList.svelte";
@@ -267,7 +268,7 @@
         },
       ],
     });
-    await menu.popup();
+    await showContextMenu(menu);
   }
 
   async function showShelfMenu(name: string, e: MouseEvent) {
@@ -280,7 +281,7 @@
         { id: `delete-shelf-${name}`, text: tr("删除", "Delete"), action: () => manageShelves?.removeShelf(name) },
       ],
     });
-    await menu.popup();
+    await showContextMenu(menu);
   }
 
   function saveSeriesName() {

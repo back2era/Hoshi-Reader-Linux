@@ -5,6 +5,9 @@ mod anki;
 mod backup;
 mod book;
 mod clipboard;
+#[cfg(target_os = "linux")]
+mod close_watchdog;
+mod context_menu;
 mod crash;
 mod css;
 mod dict;
@@ -280,6 +283,8 @@ pub fn run() {
             ime::set_japanese_ime,
             wheel::set_sideways_wheel,
             clipboard::clipboard_text,
+            context_menu::begin_context_menu,
+            context_menu::end_context_menu,
             library::load_bookmark,
             library::load_pages,
             library::save_pages,
@@ -388,6 +393,8 @@ pub fn run() {
             #[cfg(target_os = "linux")]
             let builder = builder.initialization_script(media_server::init_script(app.handle()));
             let _window = builder.build()?;
+            #[cfg(target_os = "linux")]
+            close_watchdog::install(&_window);
             #[cfg(windows)]
             media_controls::init(&_window).ok();
 
@@ -399,6 +406,10 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|_window, _event| {
+            #[cfg(target_os = "linux")]
+            if let tauri::WindowEvent::CloseRequested { .. } = _event {
+                close_watchdog::close_requested(_window);
+            }
             #[cfg(target_os = "macos")]
             if let tauri::WindowEvent::CloseRequested { api, .. } = _event {
                 use tauri::Emitter;
