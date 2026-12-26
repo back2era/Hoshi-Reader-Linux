@@ -3,18 +3,10 @@ import type { Menu } from "@tauri-apps/api/menu";
 import { isLinux } from "./platform";
 
 /**
- * Show a native Tauri menu with Linux GTK stuck-menu watchdog protection.
- * No-op wrapper on macOS and Windows.
+ * Show a native Tauri context menu. On Linux (Wayland/X11) a position-less popup
+ * has no parent window and lands in the center/wrong spot, so anchor it at the
+ * pointer inside our window with stuck-menu watchdog protection (0007 & 0022).
  */
-export async function showContextMenu(menu: Menu): Promise<void> {
-  if (!isLinux) {
-    await menu.popup();
-    return;
-  }
-  await invoke("begin_context_menu");
-  try {
-    await menu.popup();
-  } finally {
-    await invoke("end_context_menu");
-  }
+export function showContextMenu(menu: Menu): Promise<void> {
+  return isLinux ? invoke("popup_menu_at_pointer", { rid: menu.rid }) : menu.popup();
 }
