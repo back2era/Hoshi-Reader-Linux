@@ -16,7 +16,7 @@ mod backend;
 #[cfg(windows)]
 #[path = "transcriber/nakuru.rs"]
 mod backend;
-#[cfg(not(any(target_os = "macos", windows)))]
+#[cfg(target_os = "linux")]
 #[path = "transcriber/linux.rs"]
 mod backend;
 
@@ -30,6 +30,8 @@ use transcript::{Part, Transcript};
 pub struct TranscriptProgress {
     through: f64,
     duration: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    model: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -52,7 +54,7 @@ pub enum Progress {
     Aligning,
 }
 
-#[cfg_attr(not(any(target_os = "macos", windows)), allow(dead_code))]
+#[cfg_attr(not(any(target_os = "macos", windows, all(target_os = "linux", feature = "transcription"))), allow(dead_code))]
 enum Event {
     Download(f64),
     Tokens(Vec<SasayakiToken>, f64),
@@ -84,6 +86,7 @@ pub fn sasayaki_load_transcript(app: AppHandle, id: String) -> Option<Transcript
     Some(TranscriptProgress {
         through: saved.through,
         duration: saved.duration,
+        model: saved.model,
     })
 }
 
@@ -106,8 +109,10 @@ pub async fn sasayaki_transcribe(
     id: String,
     path: String,
     performance: i32,
+    model: Option<String>,
     on_progress: Channel<Progress>,
 ) -> Result<(), String> {
+    let model = cfg!(target_os = "linux").then(|| model.unwrap_or_else(|| "parakeet".into()));
     let cancel = CancellationToken::new();
     {
         let mut running = RUNNING.lock().unwrap();
@@ -127,13 +132,17 @@ pub async fn sasayaki_transcribe(
     sasayaki::save_sasayaki_playback(&playback, &root).ok();
 
     let transcript_path = root.join(TRANSCRIPT_FILE);
-    let mut transcript = Transcript::open(&transcript_path, duration)?;
+    let mut transcript = Transcript::open(&transcript_path, duration, model.as_deref())?;
 
     progress(Progress::Transcribing {
         through: transcript.through,
         duration,
         remaining: None,
     });
+    #[cfg(target_os = "linux")]
+    let audio = audio
+        .with_model(model.as_deref().unwrap_or("parakeet"))
+        .resuming_after(&transcript.main_tokens(), transcript.through);
     if !transcript.is_complete() {
         let (sender, mut events) = mpsc::unbounded_channel();
         #[cfg(target_os = "macos")]

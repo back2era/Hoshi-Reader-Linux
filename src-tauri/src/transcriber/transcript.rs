@@ -12,6 +12,15 @@ use crate::sync::storage::write_atomic;
 struct Header {
     version: u32,
     duration: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    model: Option<String>,
+}
+
+fn same_model(saved: Option<&str>, chosen: Option<&str>) -> bool {
+    match (saved, chosen) {
+        (None, Some(chosen)) => chosen == "reazonspeech",
+        _ => saved == chosen,
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -77,6 +86,7 @@ enum Record {
 pub struct Transcript {
     pub duration: f64,
     pub through: f64,
+    pub model: Option<String>,
     parts: Vec<Part>,
     pub sounds: Option<Vec<Range<f64>>>,
 }
@@ -91,6 +101,7 @@ impl Transcript {
         }
         let mut transcript = Self {
             duration: header.duration,
+            model: header.model,
             ..Self::default()
         };
         for line in lines {
@@ -113,17 +124,22 @@ impl Transcript {
         Some(transcript)
     }
 
-    pub fn open(path: &Path, duration: f64) -> Result<Self, String> {
-        if let Some(saved) = Self::load(path).filter(|s| s.duration == duration) {
+    pub fn open(path: &Path, duration: f64, model: Option<&str>) -> Result<Self, String> {
+        if let Some(saved) =
+            Self::load(path).filter(|s| s.duration == duration && same_model(s.model.as_deref(), model))
+        {
             return Ok(saved);
         }
+        let model = model.map(Into::into);
         let data = line(&Header {
             version: 1,
             duration,
+            model: model.clone(),
         })?;
         write_atomic(path, &data).map_err(|e| e.to_string())?;
         Ok(Self {
             duration,
+            model,
             ..Self::default()
         })
     }

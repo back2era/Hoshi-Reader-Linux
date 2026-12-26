@@ -152,6 +152,42 @@ export const aboutLicenses = [
         "text": "BSD 3-Clause License\n\nCopyright (c) 2024, ッツ Reader Authors\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this\n   list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright notice,\n   this list of conditions and the following disclaimer in the documentation\n   and/or other materials provided with the distribution.\n\n3. Neither the name of the copyright holder nor the names of its\n   contributors may be used to endorse or promote products derived from\n   this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
       },
       {
+        "name": "sherpa-onnx",
+        "license": "Apache-2.0",
+        "url": "https://github.com/k2-fsa/sherpa-onnx",
+        "text": null
+      },
+      {
+        "name": "symphonia",
+        "license": "MPL-2.0",
+        "url": "https://github.com/pdeljanov/Symphonia",
+        "text": null
+      },
+      {
+        "name": "NVIDIA parakeet-tdt_ctc-0.6b-ja (Linux speech model, downloaded on first use)",
+        "license": "CC-BY-4.0",
+        "url": "https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja",
+        "text": null
+      },
+      {
+        "name": "ReazonSpeech k2 v2 (Linux speech model, downloaded on first use when chosen)",
+        "license": "Apache-2.0",
+        "url": "https://huggingface.co/reazon-research/reazonspeech-k2-v2",
+        "text": null
+      },
+      {
+        "name": "Hoshi Reader Android (Linux transcription pipeline reference)",
+        "license": "GPL-3.0",
+        "url": "https://github.com/HuangAntimony/Hoshi-Reader-Android",
+        "text": null
+      },
+      {
+        "name": "YashaNoos/Hoshi-Reader-for-Linux-unofficial- (Linux sherpa-onnx transcription reference)",
+        "license": "GPL-3.0",
+        "url": "https://github.com/YashaNoos/Hoshi-Reader-for-Linux-unofficial-",
+        "text": null
+      },
+      {
         "name": "Kanji Stroke Order Font",
         "license": "BSD-3",
         "url": "https://www.nihilist.org.uk",
