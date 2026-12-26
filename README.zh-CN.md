@@ -19,6 +19,9 @@
   <img src="docs/screenshots/linux-reader.png" width="96%" alt="竖排阅读与查词弹窗（墨水灰纸主题）">
 </p>
 <p align="center">
+  <img src="docs/screenshots/linux-bookmark.png" width="96%" alt="浮层书签效果">
+</p>
+<p align="center">
   <img src="docs/screenshots/linux-bookshelf.png" width="48%" alt="书架（墨水灰纸主题）">
   <img src="docs/screenshots/linux-dictionary.png" width="48%" alt="词典搜索（Gruvbox 深色主题）">
 </p>

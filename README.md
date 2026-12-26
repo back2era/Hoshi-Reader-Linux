@@ -19,6 +19,9 @@
   <img src="docs/screenshots/linux-reader.png" width="96%" alt="Vertical Japanese reader with pop-up dictionary (E-Ink Gray theme)">
 </p>
 <p align="center">
+  <img src="docs/screenshots/linux-bookmark.png" width="96%" alt="Floating overlay bookmark">
+</p>
+<p align="center">
   <img src="docs/screenshots/linux-bookshelf.png" width="48%" alt="Bookshelf (E-Ink Gray theme)">
   <img src="docs/screenshots/linux-dictionary.png" width="48%" alt="Dictionary search (Gruvbox Dark theme)">
 </p>
