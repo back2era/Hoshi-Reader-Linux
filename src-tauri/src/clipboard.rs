@@ -1,5 +1,4 @@
-#[tauri::command]
-pub fn clipboard_text(since: Option<i64>) -> (i64, Option<String>) {
+fn read(since: Option<i64>) -> (i64, Option<String>) {
     let count = change_count();
     let text = if since.is_some_and(|since| since != count) {
         text()
@@ -7,6 +6,40 @@ pub fn clipboard_text(since: Option<i64>) -> (i64, Option<String>) {
         None
     };
     (count, text)
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+pub fn clipboard_text(since: Option<i64>) -> (i64, Option<String>) {
+    read(since)
+}
+
+// Linux: reading the clipboard asks its owner to send the data. When the owner is
+// this app (text copied inside Hoshi, e.g. from a definition), GTK's main thread has
+// to answer that request, so the read must not run on the main thread, where
+// synchronous commands run: the app can freeze. Read on a blocking worker instead;
+// a read that does not finish in time only pauses the clipboard monitor.
+// Ported from YashaNoos/Hoshi-Reader-for-Linux-unofficial- (0010, GPL-3.0).
+#[cfg(target_os = "linux")]
+#[tauri::command]
+pub async fn clipboard_text(since: Option<i64>) -> (i64, Option<String>) {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::Duration;
+
+    static READING: AtomicBool = AtomicBool::new(false);
+    let unchanged = || (since.unwrap_or_else(|| LAST_COUNT.load(Ordering::Relaxed)), None);
+    if READING.swap(true, Ordering::AcqRel) {
+        return unchanged();
+    }
+    let task = tauri::async_runtime::spawn_blocking(move || {
+        let result = read(since);
+        READING.store(false, Ordering::Release);
+        result
+    });
+    match tokio::time::timeout(Duration::from_secs(2), task).await {
+        Ok(Ok(result)) => result,
+        _ => unchanged(),
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -116,15 +149,44 @@ fn text() -> Option<String> {
     run_paste("xsel", &["-ob"])
 }
 
+#[cfg(target_os = "linux")]
+static LAST_COUNT: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
+
 #[cfg(not(any(target_os = "macos", windows)))]
 fn change_count() -> i64 {
-    use std::collections::hash_map::DefaultHasher;
-    use std::hash::{Hash, Hasher};
-
     let Some(content) = text() else {
         return 0;
     };
+    let count = text_count(&content);
+    #[cfg(target_os = "linux")]
+    LAST_COUNT.store(count, std::sync::atomic::Ordering::Relaxed);
+    count
+}
+
+// 53 bits: the count goes to JavaScript and comes back as `since`, and JavaScript
+// numbers hold whole numbers exactly only up to 2^53. A 63-bit hash came back
+// rounded, never matched, and every poll looked like a new copy: the copied text
+// then replaced whatever the user had typed into the search box.
+// Ported from YashaNoos/Hoshi-Reader-for-Linux-unofficial- (0024, GPL-3.0).
+#[cfg(not(any(target_os = "macos", windows)))]
+fn text_count(text: &str) -> i64 {
+    use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
+
     let mut hasher = DefaultHasher::new();
-    content.hash(&mut hasher);
-    (hasher.finish() & i64::MAX as u64) as i64
+    text.hash(&mut hasher);
+    (hasher.finish() >> 11) as i64
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    #[test]
+    fn counts_survive_a_round_trip_through_javascript() {
+        for text in ["食べる", "飲む", "読む", "結婚の守護女神", "a", " "] {
+            let count = super::text_count(text);
+            // A JavaScript number is an f64.
+            assert_eq!(count as f64 as i64, count, "{text:?}");
+            assert!((0..1 << 53).contains(&count), "{text:?}");
+        }
+    }
 }
