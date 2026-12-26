@@ -41,7 +41,7 @@ jobs:
       - name: Typecheck frontend
         run: pnpm check
 
-      - name: Build .deb and .AppImage
+      - name: Build .deb, .AppImage, and .rpm
         env:
           CC: gcc-14
           CXX: g++-14
@@ -50,7 +50,7 @@ jobs:
           HOSHI_GOOGLE_CLIENT_SECRET: ${{ secrets.HOSHI_GOOGLE_CLIENT_SECRET }}
           APPIMAGE_EXTRACT_AND_RUN: 1
           NO_STRIP: true
-        run: pnpm tauri build --bundles deb,appimage
+        run: pnpm tauri build --bundles deb,appimage,rpm
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -59,6 +59,7 @@ jobs:
           path: |
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/appimage/*.AppImage
+            src-tauri/target/release/bundle/rpm/*.rpm
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
@@ -67,23 +68,17 @@ jobs:
           name: Hoshi Reader ${{ github.ref_name }}
           generate_release_notes: false
           body: |
-            Unofficial Linux (`x86_64`) port of [Hoshi-Reader-Desktop](https://github.com/Manhhao/Hoshi-Reader-Desktop) / [Hoshi-Reader-Desktop-CN](https://github.com/back2era/Hoshi-Reader-Desktop-CN), built for learning and personal reading. Full credit to Manhhao for the original project.
-
-            > ⚠️ 非官方 Linux 移植版，原项目版权归 Manhhao 所有（GPL-3.0）。
-
-            ### Assets / 安装包
-            - **`.deb`** (Debian / Ubuntu / Mint): `sudo apt install ./Hoshi*.deb`
-            - **`.AppImage`** (other distros): `chmod +x Hoshi*.AppImage && ./Hoshi*.AppImage`
-
-            ### Highlights / 本版更新
-            - Bilingual UI (`English` by default; switch to `简体中文` or `System` in Settings → Appearance)
-            - 7 built-in community reading themes (`E-Ink Gray`, `Warm Dim`, `Solarized Light`, `Gruvbox Light`, `Everforest Light`, `Catppuccin Latte`, `Gruvbox Dark`)
-            - Per-book glossary notes panel, OS `.epub` file association & single-instance, in-app Google OAuth credentials
-            - WebKitGTK vertical punctuation fix (`vert` / `vrt2`)
-            - Fixed Sepia/Light iframe background on dark GTK themes (`color-scheme` sync)
-            - Restored window size/state before window creation on Linux/Wayland & flushed bookmark on close
-            - Prevented accidental lookup popups on page turn and scroll
-            - NVIDIA + Wayland tip: if blank screen occurs, launch with `WEBKIT_DISABLE_DMABUF_RENDERER=1`
+            - Initial Linux (`x86_64`) port of Hoshi Reader v1.3.3
+            - Offline Sasayaki transcription with `sherpa-onnx` and `symphonia` (`parakeet` and `ReazonSpeech` models, downloaded on first use)
+            - Local audiobook playback via loopback HTTP server
+            - Bilingual UI (`English` default, `简体中文`, and `System`) and 7 built-in reading themes
+            - Per-book glossary notes panel and `.epub` file association / single-instance support
+            - WebKitGTK fixes for vertical punctuation, `color-scheme` sync, popup fonts/images/scripts (2.54), and vertical lookup highlight alignment
+            - Wayland/X11 fixes for window size restoration, context menu positioning/hangs, clipboard monitoring, and close watchdogs
+            - Prevented accidental hover lookups on page turn and scroll
+            - Improved Sasayaki aligner against unlikely lone-kana matches
+            - Provided `.deb`, `.AppImage`, and `.rpm` builds (requires `GLIBC_2.39+`, e.g. Ubuntu 24.04+, Debian 13+, Fedora 40+, Arch)
           files: |
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/appimage/*.AppImage
+            src-tauri/target/release/bundle/rpm/*.rpm
