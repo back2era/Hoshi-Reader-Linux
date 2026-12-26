@@ -3,7 +3,7 @@ import { persisted } from "./persisted.svelte";
 export type LanguageMode = "system" | "zh" | "en";
 export type ResolvedLocale = "zh" | "en";
 
-const store = persisted<{ language: LanguageMode }>("app.language", { language: "system" });
+const store = persisted<{ language: LanguageMode }>("app.language", { language: "en" });
 
 export const languageConfig = store.config;
 
