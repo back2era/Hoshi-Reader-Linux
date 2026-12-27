@@ -15,6 +15,12 @@ use crate::sync::client::{self, GoogleDriveError};
 use crate::sync::gdrive::manager;
 
 const SERVICE: &str = "hoshi-reader";
+// Use the full `drive` scope on Linux so a custom user OAuth client can see and sync
+// the existing "Hoshi Reader" folder created by the official iOS/Android apps
+// (`drive.file` only exposes files created by the same OAuth client ID).
+#[cfg(target_os = "linux")]
+const SCOPE: &str = "https://www.googleapis.com/auth/drive";
+#[cfg(not(target_os = "linux"))]
 const SCOPE: &str = "https://www.googleapis.com/auth/drive.file";
 const CUSTOM_CLIENT_ID_KEY: &str = "oauthClientId";
 const CUSTOM_CLIENT_SECRET_KEY: &str = "oauthClientSecret";
