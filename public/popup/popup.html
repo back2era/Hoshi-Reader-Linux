@@ -398,14 +398,28 @@
         return [1, 4, 2, 8, 16][scanButtons[window.popupScanModifier]] ?? 0;
       }
 
-      function scanModifierHeld(e) {
+      let stalePopupModifier = false;
+
+      function rawPopupModifierFlag(e) {
         const mod = window.popupScanModifier ?? "Shift";
-        const mask = scanButtonMask();
-        if (mask) return (e.buttons & mask) !== 0;
         if (mod === "Shift") return e.shiftKey;
         if (mod === "Control") return e.ctrlKey;
         if (mod === "Alt") return e.altKey;
         if (mod === "Meta") return e.metaKey;
+        return null;
+      }
+
+      function scanModifierHeld(e) {
+        const mask = scanButtonMask();
+        if (mask) return (e.buttons & mask) !== 0;
+        const flag = rawPopupModifierFlag(e);
+        if (flag !== null) {
+          if (!flag) {
+            stalePopupModifier = false;
+            return false;
+          }
+          return !stalePopupModifier;
+        }
         return scanKeyHeld;
       }
 
@@ -562,12 +576,30 @@
         searchTextRedirect(Number(span.dataset.index));
       }
 
+      // When content scrolls under a still pointer, WebKitGTK sends a synthetic
+      // mousemove whose modifier flags come from the last key event. A modifier's
+      // keyup still carries that modifier on GTK, so scrolling after releasing Shift
+      // looked like a Shift move and triggered a new lookup (0025 + staleModifier latch).
+      let lastPopupPointer = null;
+      function popupPointerMoved(e) {
+        const moved =
+          !lastPopupPointer || e.screenX !== lastPopupPointer.x || e.screenY !== lastPopupPointer.y;
+        lastPopupPointer = { x: e.screenX, y: e.screenY };
+        return moved;
+      }
+      for (const type of ["wheel", "mousedown", "mouseup"]) {
+        document.addEventListener(type, popupPointerMoved, { capture: true, passive: true });
+      }
+
       document.addEventListener(
         "mousemove",
         (e) => {
+          const moved = popupPointerMoved(e);
           popupMouseButtons = e.buttons;
+          if (stalePopupModifier && rawPopupModifierFlag(e) === false) stalePopupModifier = false;
           lastPopupMouse = { x: e.clientX, y: e.clientY, target: e.target };
           clearTimeout(scanTimer);
+          if (!moved) return;
           if (e.buttons & ~scanButtonMask()) return;
           if (!scanModifierHeld(e)) {
             if (window.popupScanModifier === "") {
@@ -584,6 +616,7 @@
         (e) => {
           if (!isScanKey(e.key)) return;
           scanKeyHeld = true;
+          stalePopupModifier = false;
           if (e.repeat || !lastPopupMouse || popupMouseButtons) return;
           scanAt(lastPopupMouse.x, lastPopupMouse.y, lastPopupMouse.target);
         },
@@ -617,12 +650,16 @@
         (e) => {
           if (!isScanKey(e.key)) return;
           scanKeyHeld = false;
+          stalePopupModifier = true;
+          clearTimeout(scanTimer);
           scannedSearchTextIndex = null;
         },
         true,
       );
       window.addEventListener("blur", () => {
         scanKeyHeld = false;
+        stalePopupModifier = false;
+        lastPopupPointer = null;
         popupMouseButtons = 0;
         scannedSearchTextIndex = null;
       });

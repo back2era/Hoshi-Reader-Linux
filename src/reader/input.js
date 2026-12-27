@@ -33,8 +33,10 @@ window.hoshiInput = (function () {
     };
 
     let scanKeyHeld = false;
+    let staleModifier = false;
     let scanTimer = 0;
     let lastMouse = null;
+    let lastPointer = null;
     let lastMouseActivity = 0;
     let mouseButtons = 0;
     let mouseDownAt = null;
@@ -58,10 +60,13 @@ window.hoshiInput = (function () {
         return (key.length === 1 ? key.toLowerCase() : key) === scanModifier;
     }
 
-    function modifierHeld(e) {
-        if (scanButtonMask) {
-            return (e.buttons & scanButtonMask) !== 0;
-        }
+    function pointerMoved(e) {
+        const moved = !lastPointer || e.screenX !== lastPointer.x || e.screenY !== lastPointer.y;
+        lastPointer = { x: e.screenX, y: e.screenY };
+        return moved;
+    }
+
+    function rawModifierFlag(e) {
         if (scanModifier === 'Shift') {
             return e.shiftKey;
         }
@@ -73,6 +78,21 @@ window.hoshiInput = (function () {
         }
         if (scanModifier === 'Meta') {
             return e.metaKey;
+        }
+        return null;
+    }
+
+    function modifierHeld(e) {
+        if (scanButtonMask) {
+            return (e.buttons & scanButtonMask) !== 0;
+        }
+        const flag = rawModifierFlag(e);
+        if (flag !== null) {
+            if (!flag) {
+                staleModifier = false;
+                return false;
+            }
+            return !staleModifier;
         }
         return scanKeyHeld;
     }
@@ -153,14 +173,20 @@ window.hoshiInput = (function () {
     }
 
     function onMouseMove(e) {
+        const moved = pointerMoved(e);
         if (input.trackMouse && e.timeStamp - lastMouseActivity > 2000) {
             lastMouseActivity = e.timeStamp;
             post({ hoshi: 'mouse-activity' });
         }
         mouseButtons = e.buttons;
+        // Refresh staleModifier latch once GTK actually clears the modifier flag.
+        if (staleModifier && rawModifierFlag(e) === false) {
+            staleModifier = false;
+        }
         // Ignore synthetic mousemove events fired by WebKitGTK when page content
-        // shifts beneath a stationary cursor during pagination or scrolling.
-        if (lastMouse && e.clientX === lastMouse.x && e.clientY === lastMouse.y) {
+        // shifts beneath a stationary cursor during pagination or scrolling
+        // (including stale Shift/Ctrl/Alt flags right after keyup; see 0025).
+        if (!moved || (lastMouse && e.clientX === lastMouse.x && e.clientY === lastMouse.y)) {
             return;
         }
         lastMouse = { x: e.clientX, y: e.clientY };
@@ -199,6 +225,7 @@ window.hoshiInput = (function () {
         }
 
         scanKeyHeld = true;
+        staleModifier = false;
         if (e.repeat || !lastMouse || mouseButtons) {
             return;
         }
@@ -210,11 +237,15 @@ window.hoshiInput = (function () {
     function onScanKeyUp(e) {
         if (isScanKey(e.key)) {
             scanKeyHeld = false;
+            staleModifier = true;
+            cancelScan();
         }
     }
 
     function onBlur() {
         scanKeyHeld = false;
+        staleModifier = false;
+        lastPointer = null;
         mouseButtons = 0;
     }
 
@@ -450,6 +481,9 @@ window.hoshiInput = (function () {
 
     document.addEventListener('contextmenu', onContextMenu);
     document.addEventListener('mousemove', onMouseMove, true);
+    for (const type of ['wheel', 'mousedown', 'mouseup']) {
+        document.addEventListener(type, pointerMoved, { capture: true, passive: true });
+    }
     document.addEventListener('keydown', onScanKeyDown, true);
     document.addEventListener('mouseup', e => {
         mouseButtons = e.buttons;
