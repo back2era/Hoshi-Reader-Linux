@@ -68,14 +68,14 @@ jobs:
           name: Hoshi Reader ${{ github.ref_name }}
           generate_release_notes: false
           body: |
-            - Initial Linux (`x86_64`) port of Hoshi Reader v1.3.3
+            - Added floating overlay bookmark with custom PNG/GIF support, accent color, size slider, and auto-hide on page turn
+            - Fixed accidental lookups caused by stale Shift/modifier flags and stationary mousemoves during scroll or pagination
+            - Switched Linux Google Drive OAuth scope to `drive` so custom OAuth clients can sync with official iOS/Android `Hoshi Reader` folders
             - Offline Sasayaki transcription with `sherpa-onnx` and `symphonia` (`parakeet` and `ReazonSpeech` models, downloaded on first use)
             - Local audiobook playback via loopback HTTP server
             - Bilingual UI (`English` default, `简体中文`, and `System`) and 7 built-in reading themes
-            - Per-book glossary notes panel and `.epub` file association / single-instance support
             - WebKitGTK fixes for vertical punctuation, `color-scheme` sync, popup fonts/images/scripts (2.54), and vertical lookup highlight alignment
             - Wayland/X11 fixes for window size restoration, context menu positioning/hangs, clipboard monitoring, and close watchdogs
-            - Prevented accidental hover lookups on page turn and scroll
             - Improved Sasayaki aligner against unlikely lone-kana matches
             - Provided `.deb`, `.AppImage`, and `.rpm` builds (requires `GLIBC_2.39+`, e.g. Ubuntu 24.04+, Debian 13+, Fedora 40+, Arch)
           files: |
